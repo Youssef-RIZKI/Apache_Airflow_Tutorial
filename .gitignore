@@ -1,5 +1,4 @@
 # Create a basic .gitignore
-cat << 'EOF' > .gitignore
 .venv/
 __pycache__/
 *.pyc
