@@ -23,11 +23,8 @@ def versioned_dag():
     
     @task.python 
     def version_task () : 
-        print ("this is the version 2.0 of the dag !!!")   
-    
-    
-     
-    
+        print ("this is the version 2.0 of the dag !!!")
+            
     # define the first dependencies 
     
     first = first_task()
