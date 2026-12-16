@@ -1,7 +1,7 @@
 from airflow.sdk import dag, task 
 
 @dag(
-    dag_id='parallel_dag'
+    dag_id='Dag_with_parallel_tasks'
 )
 
 def parallel_dag(): 
@@ -34,6 +34,8 @@ def parallel_dag():
 
     @task.python 
     def transform_db_data_task (**context) : 
+        
+        # load data from xcom 
         print ("Transforming db data ...")
         ti = context['ti']
         data = ti.xcom_pull(task_ids = 'extract_task', key = 'extracted_data')['db_extracted_data']
@@ -41,12 +43,12 @@ def parallel_dag():
         # transform data 
         data = [e*10 for e in data]
         
+        # push data to xcom 
         ti.xcom_push( key = 'return_value', value = data)   
         
-
-
     @task.python 
     def transform_s3_data_task (**context) : 
+        # pull data from xcom 
         print ("Transforming s3 data ...")
         ti = context['ti']
         data = ti.xcom_pull(task_ids = 'extract_task', key = 'extracted_data')['s3_extracted_data']
@@ -54,6 +56,7 @@ def parallel_dag():
         # transform data 
         data = [e*10 for e in data]
         
+        # push data back to the xcom
         ti.xcom_push( key = 'return_value', value = data)   
         
         
@@ -69,14 +72,14 @@ def parallel_dag():
     
     # defining the tasks dependencies 
     
+    # create task instances 
     extract  = extract_task()
     transform_api = transform_api_data_task()
     transform_db = transform_db_data_task()
     transform_s3 = transform_s3_data_task()
     load = load_task()
     
-    
+    #define teh order and dependencies
     extract >> [transform_api, transform_s3, transform_db] >> load
-    
     
 parallel_dag()

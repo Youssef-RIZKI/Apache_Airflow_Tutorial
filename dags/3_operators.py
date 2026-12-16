@@ -17,11 +17,12 @@ def operators_dag():
         print ("this is the second task !!!")   
 
 
+    # the old way to define a task with a bash operator 
     @task.bash 
     def bash_task_modern() -> str : 
         return "echo 'hello from the bash operator'"
     
-    
+    # the old way to define a task with a bash operator 
     bash_task_o = BashOperator(
         task_id = 'bash_operator_old',
         bash_command = 'echo "hello from old bash operator"'

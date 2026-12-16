@@ -1,0 +1,41 @@
+from airflow.sdk import dag, task 
+from pendulum import datetime
+# from airflow.timetable.trigger import CronTriggerTimetable
+@dag(
+    dag_id='DAG_Scheduling_CRON_2',
+    start_date = datetime(year=2026, month=12, day=1, tz='UTC'),
+    end_date = datetime(year=2026, month=12, day=16, tz='UTC'),
+    schedule = '0 16 * * 1-5', # 0-6 : SUN-SAT
+    catchup = True,
+    is_paused_upon_creation=False
+)
+
+def cron_schedule_dag(): 
+    
+    @task.python 
+    def first_task () : 
+        print ("this is the first task !!!")   
+        
+
+    @task.python 
+    def second_task () : 
+        print ("this is the second task !!!")   
+
+
+
+    @task.python 
+    def third_task () : 
+        print ("this is the third task !!!")   
+    
+    
+    
+    # define the first dependencies 
+    
+    first = first_task()
+    second = second_task()
+    third = third_task()
+    
+    first >> second >> third 
+    
+    
+cron_schedule_dag()

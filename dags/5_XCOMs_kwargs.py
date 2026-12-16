@@ -4,8 +4,7 @@ from airflow.sdk import dag, task
     dag_id='XCOMx_DAG_manual'
 )
 
-def xcoms_dag_manual(): 
-    
+def xcoms_dag_manual():   
     @task.python 
     def first_task (**kwargs) -> None: 
         print ("Task 1: Extracting data ...")
@@ -14,11 +13,8 @@ def xcoms_dag_manual():
         print("pushin data to the XCOMS ...")
         ti = kwargs['ti']   
         ti.xcom_push (key = 'extracted_data', value = fetched_data)
-    
-
     @task.python  
-    def second_task (**kwargs) : 
-        
+    def second_task (**kwargs) :     
         print ("Task 2 : Pulling data from the XCOMs !!!")
         ti = kwargs['ti']
         print ("Transforming data ... this is the second task !!!")   
@@ -27,17 +23,14 @@ def xcoms_dag_manual():
         
         print ("Task 2 : pushing transformed data into the XCOMs ...")
         transformed_data = {'transformed_data' : transformed_data}
-        ti.xcom_push(key = 'transformed_data', value = transformed_data)    
-        
-
-
+        ti.xcom_push(key = 'transformed_data', value = transformed_data)        
     @task.python 
-    def third_task (**kwargs) : 
+    def third_task (**kwargs) :         
         
-        ti = kwargs['ti']
         #pull data from xcom
+        ti = kwargs['ti']
         print ("Task 3 : Pulling data from the XCOMs !!!")
-        data = ti.xcom_pull(task_ids = 'second_task', key = 'transformed_data')['transformed_data']
+        data = ti.xcom_pull(task_ids = 'second_task', key = 'transformed_data')['transformed_data']        
         
         # separate even data from odd 
         print ("Loading data ...!!!") 
@@ -53,15 +46,11 @@ def xcoms_dag_manual():
         ti.xcom_push(key='even_result', value = even_result)
         ti.xcom_push(key='odd_result', value = odd_result)
     
-    
-    
-    # define the first dependencies 
-    
+    # define the first dependencies    
     first = first_task()
     second = second_task()
     third = third_task()
     
     first >> second >> third 
-    
-    
+
 xcoms_dag_manual()
